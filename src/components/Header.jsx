@@ -1,8 +1,43 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, User as UserIcon, LogOut, Radio, Cpu } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AlertTriangle, Bell, CheckCircle2, LogOut, Radio, User as UserIcon, X } from 'lucide-react';
 
-export default function Header({ user, onLogout, onToggleNotifications, notificationCount, hasUnread }) {
+const severityStyle = {
+  critical: { icon: AlertTriangle, color: '#FF4D4D', label: 'Critical' },
+  warning: { icon: AlertTriangle, color: '#FFC107', label: 'Warning' },
+  info: { icon: CheckCircle2, color: '#00E5FF', label: 'Info' },
+};
+
+function DrawerItem({ item, onMarkRead }) {
+  const config = severityStyle[item.severity] ?? severityStyle.info;
+  const Icon = item.read ? CheckCircle2 : config.icon;
+
+  return (
+    <button
+      className="w-full rounded-lg border border-white/10 bg-[#0F172A]/85 p-3 text-left transition hover:border-cyan-300/40 hover:bg-slate-900/90"
+      onClick={() => onMarkRead(item.id)}
+      type="button"
+    >
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-950/70" style={{ color: item.read ? '#00FF9D' : config.color }}>
+          <Icon className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="truncate text-sm font-bold text-white">{item.title}</p>
+            {!item.read && <span className="h-2 w-2 shrink-0 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF]" />}
+          </div>
+          <p className="mt-1 font-mono text-sm font-bold text-slate-500">{item.time}</p>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+export default function Header({ user, onLogout, notifications = [], onMarkAllRead, onMarkRead }) {
   const [time, setTime] = useState(new Date());
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const unreadCount = notifications.filter((item) => !item.read).length;
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -10,95 +45,144 @@ export default function Header({ user, onLogout, onToggleNotifications, notifica
   }, []);
 
   const formatDate = (date) => {
-    const options = { year: 'numeric', month: 'short', day: '2-digit' };
-    return date.toLocaleDateString('en-US', options).toUpperCase();
+    return date.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: '2-digit' });
   };
 
   const formatTime = (date) => {
-    return date.toTimeString().split(' ')[0];
+    return date.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
 
   return (
-    <header className="h-16 w-full shrink-0 bg-biovolt-card border-b border-slate-800 flex items-center justify-between px-6 select-none relative z-40 tech-border shadow-md">
-      {/* Left: Branding */}
-      <div className="flex items-center gap-3 w-1/4">
-        <div className="flex items-center justify-center w-8 h-8 rounded bg-gradient-to-br from-neon-cyan/20 to-neon-green/20 border border-neon-cyan/40 shadow-inner-glow">
-          <Cpu className="w-4 h-4 text-neon-green" />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-bold tracking-[0.15em] text-white text-base">BIO<span className="text-neon-green">VOLT</span></span>
-            <span className="bg-slate-900 border border-slate-700 text-[8px] font-mono text-neon-cyan px-1.5 py-0.5 rounded tracking-widest uppercase">
-              v2.0 AI-IOT
-            </span>
+    <>
+      <header className="relative z-40 flex h-14 w-full shrink-0 select-none items-center justify-between border-b border-slate-800 bg-biovolt-card px-5 shadow-md">
+        <div className="flex w-1/4 items-center gap-3">
+          <img
+            alt="BioVolt Logo"
+            className="h-9 w-9 rounded-lg border border-slate-700/50"
+            src="/logo.svg"
+            style={{ filter: 'drop-shadow(0 0 6px rgba(0,229,255,0.3))' }}
+          />
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold tracking-[0.15em] text-white">
+                BIO<span className="text-neon-green">VOLT</span>
+              </span>
+              <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-widest text-neon-cyan">
+                v2.0 AI-IOT
+              </span>
+            </div>
+            <p className="font-mono text-[7px] uppercase tracking-wider text-slate-500">SPARK INVOTECH</p>
           </div>
-          <p className="text-[8px] font-mono text-slate-500 tracking-wider uppercase">SECURED CORE TELEMETRY</p>
-        </div>
-      </div>
-
-      {/* Center: System Title */}
-      <div className="text-center w-2/4">
-        <div className="flex items-center justify-center gap-2">
-          <Radio className="w-3.5 h-3.5 text-neon-cyan animate-pulse" />
-          <h2 className="text-xs font-extrabold tracking-[0.25em] text-slate-100 uppercase">
-            Smart Biogas Monitoring System
-          </h2>
-        </div>
-        <p className="text-[9px] font-mono text-neon-green/80 tracking-widest uppercase mt-0.5 glow-text-green">
-          Anaerobic Methanogenesis Telemetry Matrix
-        </p>
-      </div>
-
-      {/* Right: Date, Time, Notifications, Profile */}
-      <div className="flex items-center justify-end gap-5 w-1/4">
-        {/* Date and Time telemetry */}
-        <div className="text-right font-mono border-r border-slate-800 pr-5 hidden md:block">
-          <div className="text-[10px] text-slate-400 tracking-wider">{formatDate(time)}</div>
-          <div className="text-[11px] text-neon-cyan font-bold tracking-widest">{formatTime(time)}</div>
         </div>
 
-        {/* Notification Bell (Only Admin can interact / see count) */}
-        {user.role === 'admin' ? (
+        <div className="flex-1 text-center">
+          <div className="flex items-center justify-center gap-2">
+            <Radio className="h-3 w-3 animate-pulse text-neon-cyan" />
+            <h2 className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-100">Smart Biogas Monitoring System</h2>
+          </div>
+          <p className="mt-0.5 font-mono text-[8px] uppercase tracking-widest text-neon-green/70 glow-text-green">
+            Anaerobic Methanogenesis Telemetry Matrix
+          </p>
+        </div>
+
+        <div className="flex w-1/4 items-center justify-end gap-4">
+          <div className="hidden border-r border-slate-800 pr-4 text-right font-mono md:block">
+            <div className="text-[9px] tracking-wider text-slate-400">{formatDate(time)}</div>
+            <div className="text-[10px] font-bold tracking-widest text-neon-cyan">{formatTime(time)}</div>
+          </div>
+
           <button
-            onClick={onToggleNotifications}
-            className="relative p-2 rounded bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-neon-cyan/60 text-slate-300 hover:text-neon-cyan transition-all group"
+            aria-label="Open notifications"
+            className="relative rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-slate-300 transition hover:border-cyan-300/50 hover:text-[#00E5FF]"
+            onClick={() => setDrawerOpen(true)}
+            type="button"
           >
-            <Bell className="w-4 h-4" />
-            {hasUnread && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-neon-red rounded-full animate-ping" />
-            )}
-            {hasUnread && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-neon-red rounded-full" />
+            <Bell className="h-4 w-4" />
+            {unreadCount > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border border-red-300/60 bg-[#FF4D4D] px-1 text-[10px] font-bold text-white shadow-[0_0_14px_rgba(255,77,77,0.65)]">
+                {unreadCount}
+              </span>
             )}
           </button>
-        ) : (
-          <div className="p-2 rounded bg-slate-950/20 border border-slate-900/50 text-slate-600 cursor-not-allowed group">
-            <Bell className="w-4 h-4 opacity-30" />
-          </div>
-        )}
 
-        {/* User Profile */}
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <div className="text-[11px] font-bold text-white tracking-wide">{user.name}</div>
-            <div className="text-[8px] font-mono tracking-widest uppercase text-neon-cyan">
-              {user.role === 'admin' ? 'SECURE_ADMIN' : 'FIELD_OPERATOR'}
-            </div>
-          </div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
-              <UserIcon className="w-4 h-4 text-neon-cyan" />
+            <div className="hidden text-right lg:block">
+              <div className="text-[10px] font-bold tracking-wide text-white">{user.name}</div>
+              <div className="font-mono text-[7px] uppercase tracking-widest text-neon-cyan">
+                {user.role === 'admin' ? 'Administrator' : 'Operator'}
+              </div>
             </div>
-            <button
-              onClick={onLogout}
-              className="p-2 rounded hover:bg-red-950/40 border border-transparent hover:border-neon-red/40 text-slate-500 hover:text-neon-red transition-all"
-              title="Logout session"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-900">
+              <UserIcon className="h-4 w-4 text-neon-cyan" />
+            </div>
           </div>
+
+          <button
+            aria-label="Logout"
+            className="rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-slate-500 transition hover:border-red-300/50 hover:text-red-300"
+            onClick={onLogout}
+            type="button"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <AnimatePresence>
+        {drawerOpen && (
+          <>
+            <motion.button
+              aria-label="Close notifications"
+              className="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-[2px]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDrawerOpen(false)}
+              type="button"
+            />
+            <motion.aside
+              animate={{ x: 0 }}
+              className="fixed right-0 top-0 z-50 flex h-screen w-[390px] flex-col border-l border-cyan-300/20 bg-[#020617]/96 p-5 shadow-[-24px_0_60px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+              exit={{ x: '100%' }}
+              initial={{ x: '100%' }}
+              transition={{ duration: 0.28, ease: 'easeOut' }}
+            >
+              <div className="mb-4 flex shrink-0 items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Bell className="h-5 w-5 text-[#00E5FF]" />
+                    <h2 className="text-2xl font-bold text-white">Notifications</h2>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold text-slate-400">{unreadCount} unread alerts</p>
+                </div>
+                <button
+                  className="rounded-lg border border-white/10 bg-slate-950/70 p-2 text-slate-400 transition hover:border-red-300/50 hover:text-red-300"
+                  onClick={() => setDrawerOpen(false)}
+                  type="button"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+                {notifications.map((item) => (
+                  <DrawerItem item={item} key={item.id} onMarkRead={onMarkRead} />
+                ))}
+              </div>
+
+              <div className="mt-4 shrink-0 border-t border-white/10 pt-4">
+                <button
+                  className="w-full rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-4 py-3 text-sm font-bold text-[#00E5FF] transition hover:bg-cyan-300/20"
+                  onClick={onMarkAllRead}
+                  type="button"
+                >
+                  Mark All Read
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

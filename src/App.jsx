@@ -1,73 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutDashboard, Activity, BarChart2, ShieldAlert, Cpu, LogOut } from 'lucide-react';
-import Login from './components/Login';
+import { Activity, AlertTriangle, LayoutDashboard, LogOut } from 'lucide-react';
 import Header from './components/Header';
-import NotificationPanel from './components/NotificationPanel';
-
-// View Tabs imports
-import Overview from './tabs/Overview';
+import Login from './components/Login';
+import Faults from './tabs/Faults';
 import Monitoring from './tabs/Monitoring';
-import Analytics from './tabs/Analytics';
-import Admin from './tabs/Admin';
+import Overview from './tabs/Overview';
 
 export default function App() {
-  // Authentication state
   const [user, setUser] = useState(null);
-
-  // Active view tab state
   const [activeTab, setActiveTab] = useState('overview');
 
-  // Real-time fluctuating IoT telemetry values
   const [telemetry, setTelemetry] = useState({
-    p1: 2.14,
-    p2: 1.89,
-    ph: 7.21,
+    p1: 1.82,
+    p2: 0.93,
+    ph: 7.15,
     temperature: 37.4,
-    methane: 68.2,
-    plantHealth: 94.0
+    methane: 62.4,
+    plantHealth: 96.0,
   });
 
-  // Notifications alerts matrix (Admin only)
   const [notifications, setNotifications] = useState([
-    { id: 1, severity: 'critical', title: '⚠ High Pressure Alert', message: 'Reactor P1 pressure exceeded critical thresh: 4.12 bar.', time: '14:23', read: false },
-    { id: 2, severity: 'warning', title: '⚠ Temperature Drift', message: 'Digester slurry temperature drift detected: 39.8°C.', time: '13:45', read: false },
-    { id: 3, severity: 'critical', title: '⚠ Methane Leakage', message: 'Methane fraction dropped below 52% in scrubber manifold.', time: '12:10', read: false },
-    { id: 4, severity: 'warning', title: '⚠ Maintenance Required', message: 'Agitator slurry motor drawing excessive current: bearing load alert.', time: '11:05', read: false },
-    { id: 5, severity: 'success', title: '✓ Cloud Sync Success', message: 'Synced 1,280 telemetric packets to Biovolt Global Edge.', time: '10:00', read: false }
+    { id: 1, severity: 'critical', title: 'Gas Leakage Detected', message: 'Methane concentration exceeded threshold in scrubber manifold.', category: 'gas', time: '10:42 AM', read: false },
+    { id: 2, severity: 'warning', title: 'High Pressure Warning', message: 'Reactor P1 pressure is approaching the safe operating limit.', category: 'pressure', time: '09:35 AM', read: false },
+    { id: 3, severity: 'info', title: 'Cloud Sync Success', message: 'All telemetry packets synced to BIOVOLT cloud successfully.', category: 'system', time: '08:15 AM', read: true },
+    { id: 4, severity: 'warning', title: 'Temperature Drift', message: 'Digester slurry temperature moved outside the optimal band.', category: 'temperature', time: '07:48 AM', read: false },
+    { id: 5, severity: 'critical', title: 'Sensor P2 Calibration Drift', message: 'Dome pressure sensor P2 requires recalibration before next cycle.', category: 'pressure', time: '07:20 AM', read: false },
+    { id: 6, severity: 'info', title: 'All Sensors Online', message: 'All six BIOVOLT sensor nodes are reporting stable telemetry.', category: 'system', time: '06:55 AM', read: true },
+    { id: 7, severity: 'warning', title: 'Scrubber Maintenance Due', message: 'Desulfurization media saturation is trending upward.', category: 'maintenance', time: '06:30 AM', read: false },
   ]);
 
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-
-  // Slow simulated telemetry loop (simulates real-world sensor fluctuations)
   useEffect(() => {
     if (!user) return;
-
     const interval = setInterval(() => {
-      setTelemetry(prev => {
-        // Safe mesophilic boundaries fluctuations
-        const dp1 = (Math.random() - 0.5) * 0.15;
-        const dp2 = (Math.random() - 0.5) * 0.12;
-        const dph = (Math.random() - 0.5) * 0.04;
-        const dtemp = (Math.random() - 0.5) * 0.2;
-        const dch4 = (Math.random() - 0.5) * 0.4;
-        const dhealth = (Math.random() - 0.5) * 0.3;
-
-        return {
-          p1: Math.min(Math.max(prev.p1 + dp1, 1.2), 4.8),
-          p2: Math.min(Math.max(prev.p2 + dp2, 1.0), 4.6),
-          ph: Math.min(Math.max(prev.ph + dph, 5.8), 8.5),
-          temperature: Math.min(Math.max(prev.temperature + dtemp, 32.0), 43.0),
-          methane: Math.min(Math.max(prev.methane + dch4, 48.0), 78.0),
-          plantHealth: Math.min(Math.max(prev.plantHealth + dhealth, 60.0), 99.0)
-        };
-      });
+      setTelemetry((prev) => ({
+        p1: Math.min(Math.max(prev.p1 + (Math.random() - 0.5) * 0.15, 1.2), 4.8),
+        p2: Math.min(Math.max(prev.p2 + (Math.random() - 0.5) * 0.12, 1.0), 4.6),
+        ph: Math.min(Math.max(prev.ph + (Math.random() - 0.5) * 0.04, 5.8), 8.5),
+        temperature: Math.min(Math.max(prev.temperature + (Math.random() - 0.5) * 0.2, 32.0), 43.0),
+        methane: Math.min(Math.max(prev.methane + (Math.random() - 0.5) * 0.4, 48.0), 78.0),
+        plantHealth: Math.min(Math.max(prev.plantHealth + (Math.random() - 0.5) * 0.3, 60.0), 99.0),
+      }));
     }, 3000);
-
     return () => clearInterval(interval);
   }, [user]);
 
-  // Auth methods
   const handleLogin = (operator) => {
     setUser(operator);
     setActiveTab('overview');
@@ -75,138 +52,124 @@ export default function App() {
 
   const handleLogout = () => {
     setUser(null);
-    setIsNotificationsOpen(false);
   };
 
-  // Notification methods
   const handleMarkAllRead = () => {
-    setNotifications([]);
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
   };
 
   const handleMarkRead = (id) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
+    setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, read: true } : item)));
   };
 
-  const unreadNotifications = notifications.filter(n => !n.read);
-  const hasUnread = unreadNotifications.length > 0;
-
-  // Render Login page if not authenticated
   if (!user) {
     return <Login onLogin={handleLogin} />;
   }
 
-  // Navigation Items according to role permissions
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'monitoring', label: 'Monitoring', icon: Activity },
-    { id: 'analytics', label: 'Analytics', icon: BarChart2 },
+    { id: 'monitoring', label: 'Monitoring & Analytics', icon: Activity },
+    { id: 'faults', label: 'Faults', icon: AlertTriangle },
   ];
 
-  // Admin role gets the Admin tab in addition
-  if (user.role === 'admin') {
-    navItems.push({ id: 'admin', label: 'Admin Panel', icon: ShieldAlert });
-  }
-
-  // Active component display mapping
   const renderTabContent = () => {
     switch (activeTab) {
       case 'overview':
         return <Overview telemetry={telemetry} />;
       case 'monitoring':
-        return <Monitoring user={user} />;
-      case 'analytics':
-        return <Analytics />;
-      case 'admin':
-        return user.role === 'admin' ? <Admin /> : <Overview telemetry={telemetry} />;
+        return <Monitoring telemetry={telemetry} />;
+      case 'faults':
+        return <Faults notifications={notifications} onMarkAllRead={handleMarkAllRead} onMarkRead={handleMarkRead} />;
       default:
         return <Overview telemetry={telemetry} />;
     }
   };
 
   return (
-    <div className="relative h-screen w-screen bg-biovolt-bg overflow-hidden flex flex-col font-sans scanlines">
-      {/* Background cyber grid */}
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-biovolt-bg font-sans scanlines">
       <div className="cyber-grid" />
 
-      {/* Top Navbar Header */}
-      <Header 
-        user={user} 
-        onLogout={handleLogout} 
-        onToggleNotifications={() => setIsNotificationsOpen(!isNotificationsOpen)}
-        notificationCount={unreadNotifications.length}
-        hasUnread={hasUnread}
+      <Header
+        user={user}
+        onLogout={handleLogout}
+        notifications={notifications}
+        onMarkAllRead={handleMarkAllRead}
+        onMarkRead={handleMarkRead}
       />
 
-      {/* Main Body */}
-      <div className="flex-1 w-full min-h-0 flex flex-col relative z-20 px-6 py-4">
-        
-        {/* Navigation Tab Bar (Siemens SCADA Cyberpunk layout) */}
-        <div className="flex justify-between items-center bg-slate-950/60 border border-slate-800 p-1 rounded-lg shrink-0 mb-4 select-none">
-          <div className="flex gap-2">
+      <div className="relative z-20 flex min-h-0 w-full flex-1">
+        <aside className="flex w-[200px] shrink-0 select-none flex-col border-r border-slate-800/80 bg-slate-950/80 px-2 py-4 backdrop-blur-md">
+          <nav className="flex flex-1 flex-col gap-1">
             {navItems.map((item) => {
               const IconComp = item.icon;
               const isActive = activeTab === item.id;
-              
+              const unreadFaults = item.id === 'faults' ? notifications.filter((notice) => !notice.read).length : 0;
+
               return (
                 <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setIsNotificationsOpen(false);
-                  }}
-                  className={`flex items-center gap-2 px-4 py-1.5 rounded font-mono text-[10px] tracking-widest uppercase transition-all ${
-                    isActive 
-                      ? 'bg-gradient-to-r from-neon-cyan/20 to-neon-green/20 border border-neon-cyan/50 text-white shadow-inner-glow' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border border-transparent'
+                  className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left font-mono text-[10px] uppercase tracking-wider transition-all duration-200 ${
+                    isActive
+                      ? 'border-neon-cyan/40 bg-gradient-to-r from-neon-cyan/15 to-neon-green/10 text-white shadow-inner-glow'
+                      : 'border-transparent text-slate-400 hover:bg-slate-900/60 hover:text-slate-200'
                   }`}
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  type="button"
                 >
-                  <IconComp className={`w-3.5 h-3.5 ${isActive ? 'text-neon-cyan animate-pulse' : 'text-slate-500'}`} />
-                  <span>{item.label}</span>
+                  <IconComp className={`h-4 w-4 shrink-0 ${isActive ? 'text-neon-cyan' : 'text-slate-500'}`} />
+                  <span className="truncate">{item.label}</span>
+                  {unreadFaults > 0 && !isActive && (
+                    <span className="ml-auto flex h-4 w-4 items-center justify-center rounded-full border border-neon-red/50 bg-neon-red/20 text-[8px] font-bold text-neon-red">
+                      {unreadFaults}
+                    </span>
+                  )}
                 </button>
               );
             })}
-          </div>
+          </nav>
 
-          <div className="flex items-center gap-3 pr-3 font-mono text-[8.5px] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-ping" />
-              SYSTEM METRICS: DECRYPTING STREAM
-            </span>
-            <span className="text-slate-700">|</span>
-            <span className="uppercase text-neon-cyan">
-              DECK_ROLE: {user.role}
-            </span>
-          </div>
-        </div>
+          <div className="mt-auto border-t border-slate-800/60 pt-4">
+            <div className="rounded-lg border border-slate-800/60 bg-slate-900/60 p-3">
+              <p className="mb-2 font-mono text-[8px] uppercase tracking-widest text-slate-500">System Status</p>
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon-green opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-neon-green" style={{ boxShadow: '0 0 6px #00FF9D' }} />
+                </span>
+                <span className="font-mono text-[9px] text-neon-green">All Systems Operational</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between">
+                <span className="font-mono text-[7.5px] text-slate-600">Uptime: 1042 hrs</span>
+                <span className="font-mono text-[7.5px] text-slate-600">v2.0</span>
+              </div>
+            </div>
 
-        {/* Dynamic Tab Body Container with AnimatePresence */}
-        <div className="flex-1 min-h-0 relative">
+            <button
+              className="mt-2 flex w-full items-center gap-2 rounded-lg border border-transparent px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500 transition-all hover:border-neon-red/30 hover:bg-red-950/20 hover:text-neon-red"
+              onClick={handleLogout}
+              type="button"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Logout
+            </button>
+          </div>
+        </aside>
+
+        <main className="relative min-h-0 min-w-0 flex-1 p-4">
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
+              className="absolute inset-4 h-auto w-auto"
               exit={{ opacity: 0, y: -8 }}
+              initial={{ opacity: 0, y: 8 }}
+              key={activeTab}
               transition={{ duration: 0.2, ease: 'easeInOut' }}
-              className="absolute inset-0 w-full h-full"
             >
               {renderTabContent()}
             </motion.div>
           </AnimatePresence>
-        </div>
-
+        </main>
       </div>
-
-      {/* Sliding Notification side-drawer panel (Admin only) */}
-      {user.role === 'admin' && (
-        <NotificationPanel 
-          isOpen={isNotificationsOpen}
-          onClose={() => setIsNotificationsOpen(false)}
-          notifications={unreadNotifications}
-          onMarkAllRead={handleMarkAllRead}
-          onMarkRead={handleMarkRead}
-        />
-      )}
     </div>
   );
 }

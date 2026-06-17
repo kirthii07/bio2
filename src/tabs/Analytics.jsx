@@ -24,7 +24,7 @@ export default function Analytics() {
 
   const triggerExport = (type) => {
     setExporting(type);
-    
+
     // Simulate telemetry compile
     setTimeout(() => {
       setExporting(null);
@@ -40,7 +40,7 @@ export default function Analytics() {
 
   return (
     <div className="grid grid-rows-12 gap-4 h-full w-full overflow-hidden p-1 select-none relative">
-      
+
       {/* Dynamic Action Toast Notifications */}
       {toast && (
         <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 glass-panel border-neon-green/60 px-4 py-2 bg-slate-950/95 shadow-glow-green text-neon-green flex items-center gap-2 font-mono text-[9px] tracking-wider animate-[slide-down_0.2s_ease-out]">
@@ -53,7 +53,7 @@ export default function Analytics() {
 
       {/* Row 1 (Rows span 7): Historical Yield Graph & Weather Intelligence */}
       <div className="row-span-7 grid grid-cols-1 lg:grid-cols-4 gap-4 min-h-0">
-        
+
         {/* Large Historical Production Chart */}
         <div className="lg:col-span-3 glass-panel p-4 flex flex-col relative tech-border bg-biovolt-glass/40">
           <div className="absolute top-0 right-0 p-1 border-b border-l border-slate-800 bg-slate-900/50 text-[7px] font-mono text-slate-500 tracking-wider">
@@ -79,7 +79,7 @@ export default function Analytics() {
                   contentStyle={{
                     backgroundColor: '#020617',
                     borderColor: 'rgba(0, 229, 255, 0.4)',
-                    fontSize: '9px',
+                    fontSize: '15px',
                     fontFamily: 'Space Mono',
                     color: '#f8fafc',
                     borderRadius: '4px'
@@ -131,7 +131,7 @@ export default function Analytics() {
           {/* Action Export panel */}
           <div className="space-y-2 pt-2 border-t border-slate-900 shrink-0">
             <span className="text-[8px] font-mono text-slate-500 tracking-wider uppercase block">DATAPLANE CORE ACTIONS</span>
-            
+
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => triggerExport('csv')}
@@ -141,7 +141,7 @@ export default function Analytics() {
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 <span>{exporting === 'csv' ? 'EXPORTING...' : 'EXP_CSV'}</span>
               </button>
-              
+
               <button
                 onClick={() => triggerExport('pdf')}
                 disabled={exporting}
@@ -150,7 +150,7 @@ export default function Analytics() {
                 <FileText className="w-3.5 h-3.5" />
                 <span>{exporting === 'pdf' ? 'COMPILING...' : 'EXP_PDF'}</span>
               </button>
-              
+
               <button
                 onClick={() => triggerExport('logs')}
                 disabled={exporting}
@@ -168,7 +168,7 @@ export default function Analytics() {
 
       {/* Row 2 (Rows span 5): Sparklines Trends for Methane, Temperature, pH */}
       <div className="row-span-5 grid grid-cols-1 md:grid-cols-3 gap-4 min-h-0">
-        
+
         {/* Trend 1: Methane Sparkline */}
         <div className="glass-panel p-3 flex flex-col justify-between relative border-slate-800 bg-biovolt-glass/40">
           <div className="flex justify-between items-baseline border-b border-slate-900 pb-1.5 shrink-0">

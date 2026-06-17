@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Stars, Html } from '@react-three/drei';
-import { Cpu, Info, Activity, Database, Hammer } from 'lucide-react';
+import { Cpu, Info, Activity, Database, Hammer, LayoutGrid, Box } from 'lucide-react';
+import PlantSchematic from './PlantSchematic';
 
 // Animated Gas particles flowing in pipes
 function PipeParticles({ count = 25, color = "#00FF9D" }) {
@@ -10,7 +11,6 @@ function PipeParticles({ count = 25, color = "#00FF9D" }) {
     const arr = [];
     for (let i = 0; i < count; i++) {
       arr.push({
-        // Pipe runs from Digester (x=-1.5) to Scrubber (x=1.5)
         x: -1.5 + Math.random() * 3.0,
         y: 0.5 + (Math.random() - 0.5) * 0.05,
         z: 0 + (Math.random() - 0.5) * 0.05,
@@ -26,7 +26,7 @@ function PipeParticles({ count = 25, color = "#00FF9D" }) {
       for (let i = 0; i < count; i++) {
         particles[i].x += particles[i].speed;
         if (particles[i].x > 1.5) {
-          particles[i].x = -1.5; // Loop back
+          particles[i].x = -1.5;
         }
         positionAttribute.setX(i, particles[i].x);
         positionAttribute.setY(i, particles[i].y);
@@ -53,7 +53,6 @@ function PipeParticles({ count = 25, color = "#00FF9D" }) {
 function Scene({ telemetry, onSelectComponent, selectedComponent }) {
   const groupRef = useRef();
 
-  // Slow rotation for presentation
   useFrame(({ clock }) => {
     if (groupRef.current && !selectedComponent) {
       groupRef.current.rotation.y = clock.getElapsedTime() * 0.08;
@@ -62,17 +61,16 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
 
   return (
     <group ref={groupRef}>
-      {/* Grid helper on floor */}
       <gridHelper args={[15, 15, "#00E5FF", "#1e293b"]} position={[0, -1, 0]} opacity={0.25} transparent />
 
       {/* 1. Digester Tank */}
       <group position={[-1.5, 0, 0]} onClick={(e) => { e.stopPropagation(); onSelectComponent('digester'); }}>
         <mesh>
           <cylinderGeometry args={[0.9, 0.9, 1.4, 32]} />
-          <meshPhysicalMaterial 
-            color="#0f172a" 
-            transparent 
-            opacity={0.65} 
+          <meshPhysicalMaterial
+            color="#0f172a"
+            transparent
+            opacity={0.65}
             roughness={0.1}
             metalness={0.9}
             clearcoat={1.0}
@@ -80,13 +78,10 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
             emissiveIntensity={selectedComponent === 'digester' ? 0.45 : 0.08}
           />
         </mesh>
-        {/* Wireframe outline */}
         <mesh>
           <cylinderGeometry args={[0.91, 0.91, 1.41, 16, 4]} />
           <meshBasicMaterial color="#00E5FF" wireframe opacity={0.25} transparent />
         </mesh>
-
-        {/* Text identifier */}
         <Html position={[0, 0.9, 0]} center>
           <div className="bg-slate-950/90 border border-neon-cyan/40 px-2 py-0.5 rounded text-[8px] font-mono text-neon-cyan whitespace-nowrap shadow-md select-none pointer-events-none">
             [01] ANAEROBIC_DIGESTER
@@ -98,10 +93,10 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
       <group position={[-1.5, 0.7, 0]} onClick={(e) => { e.stopPropagation(); onSelectComponent('gasDome'); }}>
         <mesh>
           <sphereGeometry args={[0.9, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial 
-            color="#0f172a" 
-            transparent 
-            opacity={0.5} 
+          <meshPhysicalMaterial
+            color="#0f172a"
+            transparent
+            opacity={0.5}
             roughness={0.2}
             emissive="#00FF9D"
             emissiveIntensity={selectedComponent === 'gasDome' ? 0.5 : 0.15}
@@ -122,10 +117,10 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
       <group position={[1.5, 0.1, 0]} onClick={(e) => { e.stopPropagation(); onSelectComponent('scrubber'); }}>
         <mesh>
           <cylinderGeometry args={[0.4, 0.4, 1.6, 32]} />
-          <meshPhysicalMaterial 
-            color="#0f172a" 
-            transparent 
-            opacity={0.7} 
+          <meshPhysicalMaterial
+            color="#0f172a"
+            transparent
+            opacity={0.7}
             roughness={0.1}
             emissive="#FFC107"
             emissiveIntensity={selectedComponent === 'scrubber' ? 0.45 : 0.08}
@@ -143,22 +138,20 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
       </group>
 
       {/* 4. Pipelines */}
-      {/* Horizontal pipe from Digester to Scrubber */}
       <group position={[0, 0.5, 0]}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.06, 0.06, 3.0, 16]} />
-          <meshPhysicalMaterial 
-            color="#1e293b" 
-            roughness={0.4} 
-            emissive="#00E5FF" 
-            emissiveIntensity={0.05} 
+          <meshPhysicalMaterial
+            color="#1e293b"
+            roughness={0.4}
+            emissive="#00E5FF"
+            emissiveIntensity={0.05}
           />
         </mesh>
         <PipeParticles count={20} color="#00FF9D" />
       </group>
 
-      {/* 5. Sensor Nodes (Blinking Spheres) */}
-      {/* Sensor 1 (On Digester) */}
+      {/* 5. Sensor Nodes */}
       <mesh position={[-1.5, 0.2, 0.95]} onClick={(e) => { e.stopPropagation(); onSelectComponent('sensorP1'); }}>
         <sphereGeometry args={[0.08, 16, 16]} />
         <meshBasicMaterial color="#00E5FF" />
@@ -169,7 +162,6 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
         </Html>
       </mesh>
 
-      {/* Sensor 2 (On Gas Dome) */}
       <mesh position={[-1.5, 1.1, 0.2]} onClick={(e) => { e.stopPropagation(); onSelectComponent('sensorP2'); }}>
         <sphereGeometry args={[0.08, 16, 16]} />
         <meshBasicMaterial color="#FF4D4D" />
@@ -180,7 +172,6 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
         </Html>
       </mesh>
 
-      {/* Sensor 3 (On Scrubber) */}
       <mesh position={[1.5, 0.4, 0.45]} onClick={(e) => { e.stopPropagation(); onSelectComponent('sensorScrubber'); }}>
         <sphereGeometry args={[0.08, 16, 16]} />
         <meshBasicMaterial color="#FFC107" />
@@ -196,8 +187,8 @@ function Scene({ telemetry, onSelectComponent, selectedComponent }) {
 
 export default function DigitalTwin({ telemetry }) {
   const [selectedComponent, setSelectedComponent] = useState(null);
+  const [viewMode, setViewMode] = useState('2d'); // '2d' | '3d'
 
-  // Component meta information dictionary
   const getComponentInfo = (comp) => {
     switch (comp) {
       case 'digester':
@@ -272,91 +263,124 @@ export default function DigitalTwin({ telemetry }) {
 
   return (
     <div className="glass-panel w-full h-full flex flex-col relative overflow-hidden tech-border shadow-2xl bg-biovolt-glass/40">
-      
+
       {/* Header bar */}
       <div className="h-10 border-b border-slate-800 flex items-center justify-between px-4 bg-slate-950/70 shrink-0">
         <div className="flex items-center gap-2">
           <Activity className="w-3.5 h-3.5 text-neon-cyan animate-pulse" />
           <span className="text-[10px] font-mono tracking-widest text-slate-300 uppercase">
-            3D DIGITAL TWIN CORE MODELING
+            {viewMode === '2d' ? '2D INTERACTIVE PLANT SCHEMATIC' : '3D DIGITAL TWIN CORE MODELING'}
           </span>
         </div>
-        <div className="text-[9px] font-mono text-neon-cyan tracking-wider">
-          ROTATABLE 3D SCADA FIELD
+
+        {/* View toggle buttons */}
+        <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded p-0.5">
+          <button
+            onClick={() => setViewMode('2d')}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded text-[9px] font-mono tracking-widest uppercase transition-all ${
+              viewMode === '2d'
+                ? 'bg-neon-cyan/20 border border-neon-cyan/50 text-neon-cyan'
+                : 'text-slate-500 hover:text-slate-300'
+            }`}
+          >
+            <LayoutGrid className="w-3 h-3" />
+            2D PLANT
+          </button>
+          <button
+            onClick={() => { setViewMode('3d'); setSelectedComponent(null); }}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded text-[9px] font-mono tracking-widest uppercase transition-all ${
+              viewMode === '3d'
+                ? 'bg-neon-green/20 border border-neon-green/50 text-neon-green'
+                : 'text-slate-500 hover:text-slate-300'
+            }`}
+          >
+            <Box className="w-3 h-3" />
+            3D TWIN
+          </button>
         </div>
       </div>
 
-      {/* 3D Canvas Body */}
-      <div className="flex-1 relative bg-gradient-to-b from-slate-950 to-slate-900/40">
-        
-        {/* Instruction badge */}
-        <div className="absolute top-3 left-3 z-10 bg-slate-950/80 border border-slate-800 text-[8px] font-mono p-1.5 rounded flex items-center gap-1.5 pointer-events-none tracking-wider text-slate-400">
-          <Info className="w-3 h-3 text-neon-cyan" />
-          DRAG TO ROTATE | CLICK COMPONENT FOR FLOATING TELEMETRY
-        </div>
+      {/* Body */}
+      <div className="flex-1 relative min-h-0 bg-gradient-to-b from-slate-950 to-slate-900/40">
 
-        <Canvas camera={{ position: [0, 2.5, 4.5], fov: 45 }}>
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[5, 10, 5]} intensity={0.9} />
-          <pointLight position={[-5, 5, -5]} color="#00FF9D" intensity={0.5} />
-          <pointLight position={[5, 5, 5]} color="#00E5FF" intensity={0.5} />
-          <Stars radius={100} depth={50} count={600} factor={4} saturation={0.5} fade speed={1} />
-          <Scene 
-            telemetry={telemetry} 
-            selectedComponent={selectedComponent}
-            onSelectComponent={setSelectedComponent}
-          />
-          <OrbitControls 
-            enableZoom={true} 
-            maxPolarAngle={Math.PI / 2 + 0.1} 
-            minDistance={2.5}
-            maxDistance={8}
-            enableDamping
-          />
-        </Canvas>
+        {/* ── 2D PLANT SCHEMATIC VIEW ── */}
+        {viewMode === '2d' && (
+          <PlantSchematic telemetry={telemetry} />
+        )}
 
-        {/* Floating component metrics popup HUD (Iron Man Jarvis Theme) */}
-        {activeInfo && (
-          <div className="absolute bottom-4 right-4 z-10 glass-panel border border-neon-cyan/50 p-4 max-w-xs shadow-glow-cyan bg-slate-950/95 font-mono animate-[fade-in_0.2s_ease-out]">
-            <div className="flex items-center justify-between border-b border-neon-cyan/30 pb-1.5 mb-2">
-              <span className="text-[10px] font-bold text-white tracking-widest">{activeInfo.title}</span>
-              <button 
-                onClick={() => setSelectedComponent(null)}
-                className="text-[8px] text-slate-400 hover:text-neon-red border border-slate-800 px-1 rounded transition-colors ml-4"
-              >
-                CLOSE
-              </button>
-            </div>
-            
-            <div className="text-[9px] text-neon-cyan tracking-wider flex items-center gap-1 mb-2 font-semibold">
-              <Activity className="w-2.5 h-2.5" />
-              STATUS: {activeInfo.status}
+        {/* ── 3D DIGITAL TWIN VIEW ── */}
+        {viewMode === '3d' && (
+          <>
+            {/* Instruction badge */}
+            <div className="absolute top-3 left-3 z-10 bg-slate-950/80 border border-slate-800 text-[8px] font-mono p-1.5 rounded flex items-center gap-1.5 pointer-events-none tracking-wider text-slate-400">
+              <Info className="w-3 h-3 text-neon-cyan" />
+              DRAG TO ROTATE | CLICK COMPONENT FOR FLOATING TELEMETRY
             </div>
 
-            <div className="space-y-1.5">
-              {activeInfo.details.map((detail, idx) => (
-                <div key={idx} className="flex justify-between items-center text-[9px] border-b border-slate-900/60 pb-1">
-                  <span className="text-slate-400">{detail.label}</span>
-                  <span className="text-white font-semibold">{detail.value}</span>
+            <Canvas camera={{ position: [0, 2.5, 4.5], fov: 45 }}>
+              <ambientLight intensity={0.6} />
+              <directionalLight position={[5, 10, 5]} intensity={0.9} />
+              <pointLight position={[-5, 5, -5]} color="#00FF9D" intensity={0.5} />
+              <pointLight position={[5, 5, 5]} color="#00E5FF" intensity={0.5} />
+              <Stars radius={100} depth={50} count={600} factor={4} saturation={0.5} fade speed={1} />
+              <Scene
+                telemetry={telemetry}
+                selectedComponent={selectedComponent}
+                onSelectComponent={setSelectedComponent}
+              />
+              <OrbitControls
+                enableZoom={true}
+                maxPolarAngle={Math.PI / 2 + 0.1}
+                minDistance={2.5}
+                maxDistance={8}
+                enableDamping
+              />
+            </Canvas>
+
+            {/* Floating metrics popup */}
+            {activeInfo && (
+              <div className="absolute bottom-4 right-4 z-10 glass-panel border border-neon-cyan/50 p-4 max-w-xs shadow-glow-cyan bg-slate-950/95 font-mono">
+                <div className="flex items-center justify-between border-b border-neon-cyan/30 pb-1.5 mb-2">
+                  <span className="text-[10px] font-bold text-white tracking-widest">{activeInfo.title}</span>
+                  <button
+                    onClick={() => setSelectedComponent(null)}
+                    className="text-[8px] text-slate-400 hover:text-neon-red border border-slate-800 px-1 rounded transition-colors ml-4"
+                  >
+                    CLOSE
+                  </button>
                 </div>
-              ))}
-            </div>
 
-            <div className="mt-3 flex gap-2">
-              <button 
-                onClick={() => alert(`Initiating manual diagnostic on ${activeInfo.title}`)}
-                className="flex-1 py-1 bg-slate-900 border border-slate-800 hover:border-neon-cyan/60 hover:bg-neon-cyan/10 text-[8px] text-slate-300 hover:text-neon-cyan tracking-widest text-center transition-all flex items-center justify-center gap-1"
-              >
-                <Cpu className="w-2.5 h-2.5" /> DIAGNOSTIC
-              </button>
-              <button 
-                onClick={() => alert(`Ordering maintenance work order for ${activeInfo.title}`)}
-                className="flex-1 py-1 bg-slate-900 border border-slate-800 hover:border-neon-yellow/60 hover:bg-neon-yellow/10 text-[8px] text-slate-300 hover:text-neon-yellow tracking-widest text-center transition-all flex items-center justify-center gap-1"
-              >
-                <Hammer className="w-2.5 h-2.5" /> REPORT ISSUE
-              </button>
-            </div>
-          </div>
+                <div className="text-[9px] text-neon-cyan tracking-wider flex items-center gap-1 mb-2 font-semibold">
+                  <Activity className="w-2.5 h-2.5" />
+                  STATUS: {activeInfo.status}
+                </div>
+
+                <div className="space-y-1.5">
+                  {activeInfo.details.map((detail, idx) => (
+                    <div key={idx} className="flex justify-between items-center text-[9px] border-b border-slate-900/60 pb-1">
+                      <span className="text-slate-400">{detail.label}</span>
+                      <span className="text-white font-semibold">{detail.value}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => alert(`Initiating manual diagnostic on ${activeInfo.title}`)}
+                    className="flex-1 py-1 bg-slate-900 border border-slate-800 hover:border-neon-cyan/60 hover:bg-neon-cyan/10 text-[8px] text-slate-300 hover:text-neon-cyan tracking-widest text-center transition-all flex items-center justify-center gap-1"
+                  >
+                    <Cpu className="w-2.5 h-2.5" /> DIAGNOSTIC
+                  </button>
+                  <button
+                    onClick={() => alert(`Ordering maintenance work order for ${activeInfo.title}`)}
+                    className="flex-1 py-1 bg-slate-900 border border-slate-800 hover:border-neon-yellow/60 hover:bg-neon-yellow/10 text-[8px] text-slate-300 hover:text-neon-yellow tracking-widest text-center transition-all flex items-center justify-center gap-1"
+                  >
+                    <Hammer className="w-2.5 h-2.5" /> REPORT ISSUE
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
